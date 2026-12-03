@@ -2,12 +2,12 @@
 <html lang="pt-br">
 <head>
    <meta charset="UTF-8">
-   <meta name="gemulo-build" content="2026.09.21.35">
+   <meta name="gemulo-build" content="2026.12.02.39">
    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
    <meta http-equiv="Pragma" content="no-cache">
    <meta http-equiv="Expires" content="0">
    <script>
-      window.GEMULO_BUILD = '2026.09.21.35';
+      window.GEMULO_BUILD = '2026.12.02.39';
       if ('serviceWorker' in navigator) {
          navigator.serviceWorker.getRegistrations()
             .then(registros => Promise.all(registros.map(r => r.unregister())))
@@ -1128,7 +1128,7 @@ Despesa de terceiro
    <div id="modal-importar-fatura" class="modal-overlay"><div class="modal-content" style="max-width:520px;">
       <i class="fas fa-arrow-left absolute top-6 left-6 text-slate-300 cursor-pointer" onclick="fecharModais(); abrirModal('modal-menu-config')"></i>
       <h3 class="font-black text-slate-800 text-xl uppercase mb-2 text-center italic">Importar Fatura</h3>
-      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.09.21.35</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
+      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.12.02.39</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
       <div class="space-y-3">
          <select id="imp-cartao" class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-[10px] uppercase" aria-label="Banco desta fatura"><option value="">Qual banco/cartão é essa fatura?</option></select>
          <div id="imp-aviso-manual" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:0.75rem; padding:0.75rem; font-size:0.65rem; font-weight:700; color:#92400e;">
@@ -3361,7 +3361,7 @@ async function processarArquivoFatura(arquivo) {
 
       if (daFatura.length === 0) {
          document.getElementById('imp-status').textContent =
-            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.09.21.35.';
+            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.12.02.39.';
          return;
       }
 
@@ -3417,8 +3417,8 @@ async function processarArquivoFatura(arquivo) {
       fimBusca.setDate(fimBusca.getDate() + 15);
 
       const [resultadoPeriodo, resultadoParcelas] = await Promise.all([
-         chamarSupabase(
-            _supabase.from('despesas')
+         buscarTodasDespesas(
+            () => _supabase.from('despesas')
                .select('id, descricao, valor, data, is_parcelado, categoria_id, de_terceiro, terceiro_nome, is_fixa, grupo_id')
                .eq('usuario', eu())
                .eq('cartao_id', cartaoId)
@@ -3426,8 +3426,8 @@ async function processarArquivoFatura(arquivo) {
                .lte('data', fimBusca.toISOString()),
             'Erro ao verificar lançamentos existentes'
          ),
-         chamarSupabase(
-            _supabase.from('despesas')
+         buscarTodasDespesas(
+            () => _supabase.from('despesas')
                .select('id, descricao, valor, data, is_parcelado, categoria_id, de_terceiro, terceiro_nome, is_fixa, grupo_id')
                .eq('usuario', eu())
                .eq('cartao_id', cartaoId)
@@ -3479,8 +3479,8 @@ async function processarArquivoFatura(arquivo) {
       let qtdJaLancadas = daFatura.length - novas.length;
 
       if (modelo === 'nubank' && ehPdf) {
-         const { data: registrosCompetencia, error: erroCompetencia } = await chamarSupabase(
-            _supabase.from('despesas')
+         const { data: registrosCompetencia, error: erroCompetencia } = await buscarTodasDespesas(
+            () => _supabase.from('despesas')
                .select('id, descricao, valor, data, is_parcelado, categoria_id, de_terceiro, terceiro_nome, is_fixa, grupo_id, competencia_fatura')
                .eq('usuario', eu())
                .eq('cartao_id', cartaoId)
@@ -4051,9 +4051,9 @@ async function confirmarImportacaoFatura() {
       }
 
       if (reconciliacaoFinalPdfAtual?.totalOficial !== null && reconciliacaoFinalPdfAtual?.totalOficial !== undefined) {
-         const { data: conferidos, error: erroConferenciaFinal } = await chamarSupabase(
-            _supabase.from('despesas')
-               .select('valor')
+         const { data: conferidos, error: erroConferenciaFinal } = await buscarTodasDespesas(
+            () => _supabase.from('despesas')
+               .select('id, valor')
                .eq('usuario', eu())
                .eq('cartao_id', cartaoId)
                .eq('competencia_fatura', competenciaImportacaoAtual),
@@ -4315,6 +4315,42 @@ async function chamarSupabase(promise, mensagemErro) {
    }
 }
 
+// Lê todas as páginas de despesas, sem depender do limite de linhas do PostgREST.
+// Ordenação determinística evita perder linhas com datas iguais entre páginas.
+async function buscarTodasDespesas(criarConsulta, mensagemErro) {
+   const tamanhoPagina = 500;
+   const registros = [];
+   const idsVistos = new Set();
+   let inicio = 0;
+   while (true) {
+      const { data, error } = await chamarSupabase(
+         criarConsulta().order('id', { ascending: true }).range(inicio, inicio + tamanhoPagina - 1),
+         mensagemErro
+      );
+      if (error) return { data: null, error };
+      if (!Array.isArray(data)) {
+         const erro = new Error('Resposta inválida ao carregar despesas.');
+         mostrarToast(mensagemErro + ': ' + erro.message, 'erro');
+         return { data: null, error: erro };
+      }
+      if (!data.length) return { data: registros, error: null };
+      for (const linha of data) {
+         // Todas as consultas paginadas solicitam o ID. Uma repetição indica
+         // alteração concorrente ou paginação inconsistente: não usa cache parcial.
+         const chave = String(linha.id);
+         if (linha.id == null || idsVistos.has(chave)) {
+            const erro = new Error('Paginação inconsistente. Recarregue a tela.');
+            mostrarToast(mensagemErro + ': ' + erro.message, 'erro');
+            return { data: null, error: erro };
+         }
+         idsVistos.add(chave);
+         registros.push(linha);
+      }
+      // Avança pelo número real retornado: o servidor pode impor um limite menor.
+      inicio += data.length;
+   }
+}
+
 // Desabilita um botão e troca seu texto durante uma operação assíncrona,
 // restaurando o estado original ao final (sucesso ou erro).
 async function comBotaoOcupado(btnId, textoOcupado, fn) {
@@ -4487,9 +4523,25 @@ let datasSetadas = false;
 // eliminando a necessidade de editar código todo ano.
 function anosDisponiveis() {
    const atual = new Date().getFullYear();
-   const anos = [];
-   for (let a = atual - 2; a <= atual + 3; a++) anos.push(a);
-   return anos;
+   const anos = new Set();
+   for (let a = atual - 2; a <= atual + 3; a++) anos.add(a);
+   cacheDespesas.forEach(d => {
+      const ano = Number(chaveCompetenciaDespesa(d).slice(0, 4));
+      if (Number.isInteger(ano) && ano >= 1900 && ano <= 9999) anos.add(ano);
+   });
+   return [...anos].sort((a, b) => a - b);
+}
+
+function atualizarAnosFinanceiros() {
+   const anos = anosDisponiveis();
+   for (const id of ['sel-ano', 'f-sal-ano']) {
+      const select = document.getElementById(id);
+      if (!select) continue;
+      const anterior = select.value || String(new Date().getFullYear());
+      if ([...select.options].map(o => o.value).join(',') === anos.join(',')) continue;
+      select.innerHTML = anos.map(a => `<option value="${a}">${a}</option>`).join('');
+      select.value = anos.includes(Number(anterior)) ? anterior : String(new Date().getFullYear());
+   }
 }
 
 // Calcula o período de "mês" pra exibição/filtro. Se o cartão tiver um dia de
@@ -4711,8 +4763,8 @@ async function recarregarCacheFinanceiro(forcar = false) {
             _supabase.from('salarios').select('*').eq('usuario', usuarioDaCarga),
             'Erro ao carregar salários'
          ),
-         chamarSupabase(
-            _supabase.from('despesas').select('*').eq('usuario', usuarioDaCarga).order('data'),
+         buscarTodasDespesas(
+            () => _supabase.from('despesas').select('*').eq('usuario', usuarioDaCarga).order('data'),
             'Erro ao carregar despesas'
          )
       ]);
@@ -4955,6 +5007,7 @@ async function atualizarTudo(forcarRecarga = false) {
       return;
    }
 
+   atualizarAnosFinanceiros();
    const mes = parseInt(document.getElementById('sel-mes').value);
    const ano = parseInt(document.getElementById('sel-ano').value);
    const cartaoSelecionado = filtroCartao ? obterCartaoPorId(filtroCartao) : null;
@@ -5554,9 +5607,13 @@ function montarLancamentos({ desc, valorTotal, dataBase, cartaoId, categoriaId, 
    const valores = isParcelado ? rateiaValor(round2(valorTotal), q) : [round2(valorTotal)];
    const grupoId = isParcelado && q > 1 ? gerarGrupoId() : null;
    const registros = [];
+   const primeiraCompetencia = calcularCompetenciaPorData(dataBase, cartaoId);
    for (let i = 0; i < q; i++) {
       const dV = adicionarMeses(dataBase + 'T12:00:00', i);
-      const competencia = calcularCompetenciaPorData(dV.toISOString(), cartaoId);
+      const competencia = {
+         competencia_fatura: adicionarMesesCompetencia(primeiraCompetencia.competencia_fatura, i),
+         dia_fechamento_aplicado: primeiraCompetencia.dia_fechamento_aplicado
+      };
       registros.push({
          descricao: isParcelado ? `${desc} (${i + 1}/${q})` : desc,
          valor: valores[i],
@@ -5724,7 +5781,23 @@ async function confirmarLancamento() {
          'Erro ao salvar lançamento. Confirme se as colunas de terceiro e competência foram criadas no Supabase.'
       );
       if (error) return;
-      if (!inserido || inserido.length !== ins.length) {
+      if (isP) {
+         const grupo = ins[0].grupo_id;
+         const conferidos = await buscarTodasDespesas(
+            () => _supabase.from('despesas').select('id, descricao, valor, competencia_fatura')
+               .eq('usuario', ins[0].usuario).eq('grupo_id', grupo),
+            'Erro ao conferir o parcelamento salvo'
+         );
+         const assinatura = r => JSON.stringify([r.descricao, round2(Number(r.valor)), String(r.competencia_fatura || '').slice(0, 10)]);
+         const esperado = ins.map(assinatura).sort();
+         const encontrado = (conferidos.data || []).map(assinatura).sort();
+         if (!conferidos.error && JSON.stringify(esperado) === JSON.stringify(encontrado)) {
+            mostrarToast(`Parcelamento salvo: ${ins.length} de ${ins.length} parcelas conferidas no banco.`, 'sucesso', 4000);
+         } else {
+            const detalhe = conferidos.error ? 'Não foi possível conferir a gravação.' : `Foram encontradas ${encontrado.length} de ${ins.length} parcelas, ou os dados divergem.`;
+            mostrarToast(`${detalhe} Não repita o lançamento antes de verificar, para evitar duplicidades.`, 'erro', 8000);
+         }
+      } else if (!inserido || inserido.length !== ins.length) {
          mostrarToast('Atenção: lançamento pode não ter sido salvo por completo. Verifique a lista.', 'erro', 6000);
       } else {
          mostrarToast(`Lançamento salvo (${inserido.length} registro${inserido.length > 1 ? 's' : ''}).`, 'sucesso', 2500);
