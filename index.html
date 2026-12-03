@@ -2,12 +2,12 @@
 <html lang="pt-br">
 <head>
    <meta charset="UTF-8">
-   <meta name="gemulo-build" content="2026.12.02.39">
+   <meta name="gemulo-build" content="2026.12.02.40">
    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
    <meta http-equiv="Pragma" content="no-cache">
    <meta http-equiv="Expires" content="0">
    <script>
-      window.GEMULO_BUILD = '2026.12.02.39';
+      window.GEMULO_BUILD = '2026.12.02.40';
       if ('serviceWorker' in navigator) {
          navigator.serviceWorker.getRegistrations()
             .then(registros => Promise.all(registros.map(r => r.unregister())))
@@ -888,6 +888,51 @@
       .auto-veiculo-pill { display: flex; align-items: center; gap: 0.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 9999px; padding: 0.4rem 1rem; cursor: pointer; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; color: #1e293b; transition: border-color 0.15s; }
       .auto-veiculo-pill.active { border-color: #ea580c; color: #ea580c; }
       .km-chip { background: #f1f5f9; border-radius: 0.5rem; padding: 0.2rem 0.6rem; font-size: 0.65rem; font-weight: 900; color: #475569; }
+         /* Reserva financeira v40 — módulo isolado */
+      #btn-reserva-financeira { left:7.1rem; background:#ecfdf5; color:#047857; }
+      #btn-reserva-financeira i { color:#059669; }
+      #modal-reserva-financeira .rf-shell { width:min(1260px,98vw); max-width:none; max-height:94vh; border-radius:1.4rem; padding:1.3rem; }
+      #modal-reserva-financeira { z-index:155; }
+      .rf-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem; }
+      .rf-head h2 { font-size:1.25rem; font-weight:900; color:#0f172a; }
+      .rf-muted { font-size:.75rem; color:#64748b; line-height:1.5; }
+      .rf-btn { border:1px solid #d1d5db; border-radius:.7rem; padding:.55rem .8rem; font-size:.75rem; font-weight:800; color:#334155; background:#fff; cursor:pointer; }
+      .rf-btn:hover { background:#f1f5f9; }
+      .rf-btn.primary { color:white; background:#047857; border-color:#047857; }
+      .rf-btn.danger { color:#b91c1c; }
+      .rf-btn:disabled { opacity:.5; cursor:not-allowed; }
+      .rf-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; margin:1rem 0; }
+      .rf-stat { border:1px solid #e2e8f0; border-radius:1rem; padding:.8rem; background:#f8fafc; }
+      .rf-stat small { display:block; color:#64748b; font-size:.65rem; font-weight:800; }
+      .rf-stat strong { display:block; font-size:1.15rem; color:#0f172a; font-weight:900; margin-top:.2rem; }
+      .rf-layout { display:grid; grid-template-columns:minmax(280px, .95fr) minmax(0,2fr); gap:1rem; align-items:start; }
+      .rf-panel { border:1px solid #e2e8f0; border-radius:1rem; padding:1rem; min-width:0; }
+      .rf-panel h3 { font-size:.9rem; font-weight:900; margin:0 0 .7rem; color:#0f172a; }
+      .rf-fields { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+      .rf-fields label { display:block; color:#475569; font-size:.7rem; font-weight:750; }
+      .rf-fields input,.rf-fields select { display:block; width:100%; min-width:0; padding:.6rem; margin-top:.25rem; border:1px solid #cbd5e1; border-radius:.6rem; font-size:.8rem; color:#0f172a; background:white; }
+      .rf-full { grid-column:1/-1; }
+      .rf-actions { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.8rem; }
+      .rf-item { border-top:1px solid #e2e8f0; padding:.7rem 0; font-size:.75rem; }
+      .rf-item strong { color:#0f172a; font-weight:850; overflow-wrap:anywhere; }
+      .rf-item .rf-actions { margin-top:.4rem; }
+      .rf-scroll { overflow-x:auto; }
+      .rf-table { width:100%; border-collapse:collapse; font-size:.7rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .rf-table th { text-align:right; color:#64748b; background:#f8fafc; font-weight:800; padding:.65rem .45rem; }
+      .rf-table td { text-align:right; padding:.55rem .45rem; border-bottom:1px solid #e2e8f0; }
+      .rf-table th:first-child,.rf-table td:first-child { text-align:left; }
+      .rf-neg { color:#b91c1c; font-weight:850; }
+      .rf-pos { color:#047857; font-weight:850; }
+      .rf-notice { margin:.6rem 0; padding:.65rem .75rem; border-radius:.65rem; border:1px solid #e2e8f0; background:#f8fafc; font-size:.72rem; color:#475569; }
+      .rf-chart { margin-top:1rem; }
+      .rf-chart-row { display:grid; grid-template-columns:3rem 1fr; align-items:center; gap:.4rem; margin:.3rem 0; font-size:.65rem; color:#475569; }
+      .rf-chart-pair { display:grid; gap:3px; }
+      .rf-chart-track { position:relative; height:8px; background:#f8fafc; border-radius:3px; }
+      .rf-chart-track:after { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:#94a3b8; }
+      .rf-chart-bar { position:absolute; height:100%; border-radius:3px; }
+      @media(max-width:900px) { .rf-layout { grid-template-columns:1fr; } .rf-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media(max-width:768px) { #btn-reserva-financeira { left:6.2rem; } #modal-reserva-financeira .rf-shell { padding:.8rem; } }
+      @media(max-width:600px) { #btn-reserva-financeira { left:5.8rem; padding:.75rem .65rem; } #btn-reserva-financeira .rf-label-wide { display:none; } }
    </style>
 </head>
 <body>
@@ -959,6 +1004,7 @@
    <button class="hub-fab" type="button" onclick="voltarHub()" aria-label="Voltar para o Hub">
       <i class="fas fa-chevron-left"></i> Hub
    </button>
+   <button id="btn-reserva-financeira" class="hub-fab" type="button" onclick="rfAbrir()" aria-label="Reserva financeira"><i class="fas fa-piggy-bank"></i> Reserva<span class="rf-label-wide"> financeira</span></button>
    <div class="app-topbar finance-topbar">
       <div class="finance-projection-area">
          <div class="finance-projection-heading">
@@ -1060,6 +1106,42 @@
    </div>
 
    <!-- Finance Modals -->
+   <!-- Reserva financeira: não altera lançamentos -->
+   <div id="modal-reserva-financeira" class="modal-overlay">
+      <div class="modal-content rf-shell" role="dialog" aria-modal="true" aria-labelledby="rf-titulo">
+         <div class="rf-head"><div><h2 id="rf-titulo"><i class="fas fa-piggy-bank" style="color:#059669"></i> Reserva financeira</h2><p class="rf-muted">Distribua recursos que já possui e veja quanto sobra nos próximos 12 meses.</p></div><button type="button" class="rf-btn" onclick="rfFechar()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+         <div id="rf-status" class="rf-notice" role="status">Carregando projeção...</div>
+         <div id="rf-stats" class="rf-stats"></div>
+         <div class="rf-layout">
+            <section class="rf-panel">
+               <h3 id="rf-form-titulo">Nova reserva</h3>
+               <form id="rf-form" onsubmit="event.preventDefault(); rfSalvar();">
+                  <div class="rf-fields">
+                     <label class="rf-full">Nome da reserva<input id="rf-nome" type="text" maxlength="120" placeholder="Ex.: Décimo terceiro" required></label>
+                     <label class="rf-full">Finalidade (opcional)<input id="rf-finalidade" type="text" maxlength="180" placeholder="Ex.: Prestação do carro"></label>
+                     <label>Valor disponível (R$)<input id="rf-valor" type="number" min="0.01" max="999999999" step="0.01" required></label>
+                     <label>Distribuir por (meses)<input id="rf-meses" type="number" min="1" max="120" step="1" value="12" required></label>
+                     <label class="rf-full">Mês inicial<input id="rf-inicio" type="month" min="2000-01" max="2099-12" required></label>
+                     <label class="rf-full">Vincular a parcelamento já cadastrado (opcional)<select id="rf-grupo"><option value="">Sem vínculo</option></select></label>
+                  </div>
+                  <p id="rf-previa" class="rf-notice">Informe o valor e o prazo para calcular o abatimento.</p>
+                  <details class="rf-notice"><summary style="cursor:pointer;font-weight:800">Simular uma nova prestação (opcional)</summary><p class="rf-muted" style="margin:.4rem 0">Somente se ainda não estiver cadastrada em Finanças. A simulação não grava despesas.</p><div class="rf-fields"><label>Prestação mensal (R$)<input id="rf-hipotetica" type="number" min="0" max="999999999" step="0.01" value="0"></label><label>Quantidade de parcelas<input id="rf-hipomeses" type="number" min="1" max="120" step="1" value="12"></label></div></details>
+                  <div class="rf-actions"><button type="button" class="rf-btn" onclick="rfSimular()">Simular</button><button type="submit" class="rf-btn primary" id="rf-salvar">Salvar reserva</button><button type="button" class="rf-btn" onclick="rfLimpar()">Limpar</button></div>
+               </form>
+               <h3 style="margin-top:1.2rem">Reservas cadastradas</h3><div id="rf-lista"></div>
+               <p class="rf-muted" style="margin-top:.6rem">Reservas salvas neste navegador, separadas por usuário. Não são lançamentos nem receitas do banco.</p>
+            </section>
+            <section class="rf-panel">
+               <div class="rf-head" style="margin-bottom:.45rem"><div><h3 style="margin:0">Projeção dos próximos 12 meses</h3><p class="rf-muted">Mês atual + 11 meses · despesas pessoais por competência</p></div><button type="button" class="rf-btn" onclick="rfAtualizar()" title="Atualizar dados"><i class="fas fa-rotate-right"></i></button></div>
+               <div id="rf-cenario" class="rf-notice"></div>
+               <div class="rf-scroll"><table class="rf-table"><thead><tr><th>Mês</th><th>Salário</th><th>Despesas</th><th>Sobra original</th><th>Nova prestação*</th><th>Reserva usada</th><th>Sobra ajustada</th><th>Reserva restante</th></tr></thead><tbody id="rf-tabela"></tbody></table></div>
+               <p class="rf-muted" style="margin-top:.6rem">* Apenas simulação. “Reserva restante” é o saldo projetado, não um extrato bancário. Salário não cadastrado aparece como — e entra como zero no cálculo.</p>
+               <div id="rf-grafico" class="rf-chart"></div>
+            </section>
+         </div>
+      </div>
+   </div>
+
    <div id="modal-excluir-parcela" class="modal-overlay"><div class="modal-content"><h3 class="font-black text-slate-800 text-lg uppercase mb-6 text-center italic">Como deseja excluir?</h3><div id="opcoes-exclusao" class="space-y-3"></div><button onclick="fecharModais()" class="w-full mt-4 p-4 text-[10px] font-black text-slate-400 uppercase">Cancelar</button></div></div>
    <div id="modal-escopo-edicao" class="modal-overlay" style="z-index:400;"><div class="modal-content" style="max-width:360px;"><h3 class="font-black text-slate-800 text-lg uppercase mb-2 text-center italic">Aplicar alteração a:</h3><p style="font-size:0.65rem;color:#94a3b8;text-align:center;font-weight:700;margin-bottom:1.5rem;">Descrição, valor, banco e categoria valem para as parcelas escolhidas. A data só muda em "apenas esta parcela".</p><div class="space-y-3"><button onclick="resolverEscopoEdicao('unica')" class="w-full p-4 bg-slate-50 rounded-xl text-slate-700 font-black uppercase text-[10px] text-left">Apenas esta parcela</button><button onclick="resolverEscopoEdicao('futuras')" class="w-full p-4 bg-orange-50 rounded-xl text-orange-700 font-black uppercase text-[10px] text-left">Esta e as próximas</button><button onclick="resolverEscopoEdicao('todas')" class="w-full p-4 bg-red-50 rounded-xl text-red-700 font-black uppercase text-[10px] text-left">Todo o parcelamento</button></div><button onclick="resolverEscopoEdicao(null)" class="w-full mt-4 p-4 text-[10px] font-black text-slate-400 uppercase">Cancelar</button></div></div>
    <div id="modal-menu-config" class="modal-overlay"><div class="modal-content"><i class="fas fa-times absolute top-6 right-6 text-slate-300 cursor-pointer" onclick="fecharModais()"></i><h3 class="font-black text-slate-800 text-lg uppercase mb-8 text-center italic">Configurações</h3><div class="space-y-4"><button onclick="fecharModais(); abrirImportarFatura()" class="w-full p-6 bg-purple-50 rounded-2xl flex items-center gap-4 text-purple-700 font-black uppercase text-xs"><i class="fas fa-file-pdf"></i> Importar Fatura</button><button onclick="fecharModais(); abrirModal('modal-bancos')" class="w-full p-6 bg-blue-50 rounded-2xl flex items-center gap-4 text-blue-700 font-black uppercase text-xs"><i class="fas fa-credit-card"></i> Bancos</button><button onclick="fecharModais(); abrirModal('modal-categorias')" class="w-full p-6 bg-emerald-50 rounded-2xl flex items-center gap-4 text-emerald-700 font-black uppercase text-xs"><i class="fas fa-tags"></i> Categorias</button><button onclick="fecharModais(); abrirModal('modal-salario')" class="w-full p-6 bg-orange-50 rounded-2xl flex items-center gap-4 text-orange-700 font-black uppercase text-xs"><i class="fas fa-money-bill-wave"></i> Salário</button><button onclick="fecharModais(); abrirReservasMensais()" class="w-full p-6 bg-cyan-50 rounded-2xl flex items-center gap-4 text-cyan-700 font-black uppercase text-xs"><i class="fas fa-basket-shopping"></i> Comida, Lanches e Outros</button></div></div></div>
@@ -1128,7 +1210,7 @@ Despesa de terceiro
    <div id="modal-importar-fatura" class="modal-overlay"><div class="modal-content" style="max-width:520px;">
       <i class="fas fa-arrow-left absolute top-6 left-6 text-slate-300 cursor-pointer" onclick="fecharModais(); abrirModal('modal-menu-config')"></i>
       <h3 class="font-black text-slate-800 text-xl uppercase mb-2 text-center italic">Importar Fatura</h3>
-      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.12.02.39</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
+      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.12.02.40</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
       <div class="space-y-3">
          <select id="imp-cartao" class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-[10px] uppercase" aria-label="Banco desta fatura"><option value="">Qual banco/cartão é essa fatura?</option></select>
          <div id="imp-aviso-manual" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:0.75rem; padding:0.75rem; font-size:0.65rem; font-weight:700; color:#92400e;">
@@ -3361,7 +3443,7 @@ async function processarArquivoFatura(arquivo) {
 
       if (daFatura.length === 0) {
          document.getElementById('imp-status').textContent =
-            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.12.02.39.';
+            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.12.02.40.';
          return;
       }
 
@@ -4728,6 +4810,9 @@ function reconstruirIndicesFinanceiros() {
    });
 
    cacheResumoCompetencias = resumo;
+   if (document.getElementById('modal-reserva-financeira')?.classList.contains('open')) {
+      try { rfAtualizarGrupos(); rfRender(); } catch (erro) { console.warn('Reserva financeira:', erro); }
+   }
 }
 
 function cacheFinanceiroAindaValido() {
@@ -8921,6 +9006,169 @@ async function excluirManutencao(id) {
 }
 
 // Service worker desativado nesta versão para não reutilizar um importador antigo.
+
+// =================== RESERVA FINANCEIRA v40 (isolada) ===================
+let rfReservas = [], rfEdicao = null, rfCenario = null, rfUsuario = null, rfPronto = false, rfCarregando = false;
+const rfEl = id => document.getElementById(id);
+const rfCent = v => Math.round(Number(v || 0) * 100);
+const rfMoeda = v => `R$ ${fmtBRL(v / 100)}`;
+function rfMesIndice(chave) { const [a,m] = String(chave).split('-').map(Number); return a*12+m-1; }
+function rfChaveMes(indice) { return `${Math.floor(indice/12)}-${String(indice%12+1).padStart(2,'0')}`; }
+function rfMesAtual() { const d = new Date(); return d.getFullYear()*12+d.getMonth(); }
+function rfMesValido(v) { return /^(20\d\d)-(0[1-9]|1[0-2])$/.test(String(v)); }
+function rfChaveStorage() { return `gemulo_reserva_financeira_v40_${eu()}`; }
+function rfValidaRegistro(r) { return r && typeof r.id==='string' && typeof r.nome==='string' && r.nome.trim() && Number.isSafeInteger(r.centavos) && r.centavos>0 && r.centavos<=99999999900 && Number.isInteger(r.meses) && r.meses>=1 && r.meses<=120 && rfMesValido(r.inicio); }
+function rfLer() {
+   const bruto = localStorage.getItem(rfChaveStorage());
+   const dados = bruto ? JSON.parse(bruto) : [];
+   if (!Array.isArray(dados) || !dados.every(rfValidaRegistro)) throw new Error('Reservas salvas em formato inválido. Não foram sobrescritas.');
+   return dados;
+}
+function rfPersistir(dados) {
+   if (!rfPronto || !usuarioAtual || eu() !== rfUsuario) return false;
+   try { localStorage.setItem(rfChaveStorage(), JSON.stringify(dados)); rfReservas = dados; return true; }
+   catch(e) { mostrarToast('Não foi possível salvar as reservas neste navegador.','erro'); return false; }
+}
+function rfGrupos() {
+   const grupos = new Map();
+   for (const d of somenteDespesasPessoais(cacheDespesas)) {
+      if (!d.grupo_id) continue;
+      const id = String(d.grupo_id), chave = chaveCompetenciaDespesa(d);
+      if (!rfMesValido(chave)) continue;
+      if (!grupos.has(id)) grupos.set(id,{nome:String(d.descricao||'Parcelamento').replace(/\s*\(\d+\/\d+\)\s*$/,''), meses:new Map()});
+      const g=grupos.get(id), mes=rfMesIndice(chave);
+      g.meses.set(mes,(g.meses.get(mes)||0)+rfCent(d.valor));
+   }
+   return grupos;
+}
+function rfAtualizarGrupos() {
+   const campo=rfEl('rf-grupo'), antes=campo.value, grupos=rfGrupos();
+   campo.replaceChildren(new Option('Sem vínculo',''));
+   for (const [id,g] of grupos) campo.add(new Option(g.nome,id));
+   if (antes && !grupos.has(antes)) campo.add(new Option('Parcelamento não localizado',antes));
+   campo.value=antes;
+}
+function rfCota(r, indice) {
+   const n=indice-rfMesIndice(r.inicio);
+   if(n<0||n>=r.meses) return 0;
+   const base=Math.floor(r.centavos/r.meses);
+   return n===r.meses-1 ? r.centavos-base*(r.meses-1) : base;
+}
+// Cálculos exclusivamente em centavos. Vínculo limita a cobertura à despesa real
+// daquele grupo na competência, inclusive quando mais de uma reserva é vinculada.
+function rfCalcular(reservas, grupos, inicio, quantidade, hipotese=null) {
+   const estados=reservas.map(r=>({r,restante:r.centavos}));
+   const primeiro=Math.min(inicio,...reservas.map(r=>rfMesIndice(r.inicio)));
+   const total=estados.reduce((s,e)=>s+e.restante,0), linhas=[];
+   let saldoAntes=total;
+   for(let i=primeiro;i<inicio+quantidade;i++) {
+      if(i===inicio) saldoAntes=estados.reduce((s,e)=>s+e.restante,0);
+      const usadosGrupo=new Map(); let uso=0;
+      for(const e of estados) {
+         const r=e.r; let cota=Math.min(e.restante,rfCota(r,i));
+         if(r.grupo) {
+            const disponivel=Math.max(0,(grupos.get(r.grupo)?.meses.get(i)||0)-(usadosGrupo.get(r.grupo)||0));
+            cota=Math.min(cota,disponivel); usadosGrupo.set(r.grupo,(usadosGrupo.get(r.grupo)||0)+cota);
+         }
+         e.restante-=cota; uso+=cota;
+      }
+      if(i<inicio) continue;
+      const ano=Math.floor(i/12),mes=i%12;
+      const salario=rfCent(obterSalarioCompetencia(ano,mes)), despesa=rfCent(obterResumoCompetencia(ano,mes).total);
+      const extra=hipotese && i>=hipotese.inicio && i<hipotese.inicio+hipotese.meses ? hipotese.centavos : 0;
+      linhas.push({i,ano,mes,salario,despesa,original:salario-despesa,extra,uso,ajustado:salario-despesa-extra+uso,restante:estados.reduce((s,e)=>s+e.restante,0),temSalario:mapaSalarios.has(`${ano}-${mes}`)});
+   }
+   return {total,saldoAntes,linhas};
+}
+function rfCampos(permitirSemNome=false) {
+   const nome=rfEl('rf-nome').value.trim(), centavos=rfCent(rfEl('rf-valor').value), meses=Number(rfEl('rf-meses').value), inicio=rfEl('rf-inicio').value;
+   const r={id:rfEdicao||'simulacao',nome:nome||(permitirSemNome?'Reserva simulada':''),finalidade:rfEl('rf-finalidade').value.trim(),centavos,meses,inicio,grupo:rfEl('rf-grupo').value||null};
+   if(!rfValidaRegistro(r)) throw new Error('Informe nome, valor positivo, mês inicial e prazo de 1 a 120 meses.');
+   return r;
+}
+function rfPrevia() {
+   try { const r=rfCampos(true); const c=rfCota(r,rfMesIndice(r.inicio)), ultimo=rfCota(r,rfMesIndice(r.inicio)+r.meses-1); rfEl('rf-previa').textContent=`Abatimento previsto: ${rfMoeda(c)}/mês${ultimo!==c?' · último mês: '+rfMoeda(ultimo):''}. ${r.grupo?'Limitado às parcelas existentes no mês.':''}`; }
+   catch(_) { rfEl('rf-previa').textContent='Informe o valor e o prazo para calcular o abatimento.'; }
+}
+function rfLimpar() {
+   rfEdicao=null; rfCenario=null; rfEl('rf-form').reset(); rfEl('rf-inicio').value=rfChaveMes(rfMesAtual()); rfEl('rf-grupo').value=''; rfEl('rf-form-titulo').textContent='Nova reserva'; rfEl('rf-salvar').textContent='Salvar reserva'; rfPrevia(); if(rfPronto) rfRender();
+}
+function rfSimular() {
+   if(!rfPronto) return;
+   try {
+      const r=rfCampos(true), extra=rfCent(rfEl('rf-hipotetica').value), n=Number(rfEl('rf-hipomeses').value);
+      if(!Number.isSafeInteger(extra)||extra<0||extra>99999999900||!Number.isInteger(n)||n<1||n>120) throw new Error('Confira o valor e o prazo da prestação simulada.');
+      if(extra>0&&r.grupo) throw new Error('Para evitar duplicidade, use uma prestação hipotética ou vincule um parcelamento existente, não ambos.');
+      rfCenario={r,hipotese:extra?{centavos:extra,meses:n,inicio:rfMesIndice(r.inicio)}:null}; rfRender();
+   } catch(e) { mostrarToast(e.message,'erro'); }
+}
+function rfSalvar() {
+   if(!rfPronto) return;
+   try {
+      const r=rfCampos(); if(rfCent(rfEl('rf-hipotetica').value)>0) { mostrarToast('A prestação hipotética não será gravada. Zere o campo de simulação para salvar somente a reserva.','erro',5000); return; }
+      r.id=rfEdicao||((globalThis.crypto?.randomUUID?.())||`rf-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      const dados=rfEdicao?rfReservas.map(x=>x.id===rfEdicao?r:x):[...rfReservas,r];
+      if(rfPersistir(dados)) { rfLimpar(); mostrarToast('Reserva salva. Nenhuma despesa foi modificada.','sucesso'); }
+   } catch(e) { mostrarToast(e.message,'erro'); }
+}
+function rfEditar(id) {
+   const r=rfReservas.find(x=>x.id===id); if(!r||!rfPronto)return;
+   rfLimpar(); rfEdicao=id; rfEl('rf-form-titulo').textContent='Editar reserva'; rfEl('rf-salvar').textContent='Salvar alterações'; rfEl('rf-nome').value=r.nome; rfEl('rf-finalidade').value=r.finalidade||''; rfEl('rf-valor').value=(r.centavos/100).toFixed(2); rfEl('rf-meses').value=r.meses; rfEl('rf-inicio').value=r.inicio; if(r.grupo && ![...rfEl('rf-grupo').options].some(o=>o.value===r.grupo)) rfEl('rf-grupo').add(new Option('Parcelamento não localizado',r.grupo)); rfEl('rf-grupo').value=r.grupo||''; rfPrevia();
+}
+async function rfExcluir(id) {
+   const r=rfReservas.find(x=>x.id===id), usuario=rfUsuario; if(!r||!rfPronto)return;
+   if(!await confirmarAcao(`Excluir a reserva "${r.nome}"? Nenhuma despesa será apagada.`,'Excluir reserva'))return;
+   if(!usuarioAtual||eu()!==usuario||usuario!==rfUsuario)return;
+   if(rfPersistir(rfReservas.filter(x=>x.id!==id))) { rfLimpar(); mostrarToast('Reserva excluída.','sucesso'); }
+}
+function rfRender() {
+   if(!rfPronto||!usuarioAtual||eu()!==rfUsuario)return;
+   const grupos=rfGrupos(), inicio=rfMesAtual(), c=rfCenario;
+   const reservas=c?[...rfReservas.filter(r=>r.id!==c.r.id),c.r]:rfReservas;
+   const p=rfCalcular(reservas,grupos,inicio,12,c?.hipotese), ls=p.linhas;
+   rfEl('rf-cenario').textContent=c?'SIMULAÇÃO — inclui a reserva em edição, substituindo sua versão salva quando aplicável. Nada foi gravado.':'Reservas cadastradas — projeção planejada; nenhuma transferência ou amortização real é efetuada.';
+   const stats=[['Total das reservas',p.total],['Disponível antes do mês atual',p.saldoAntes],['Uso previsto neste mês',ls[0].uso],['Saldo após 12 meses',ls[11].restante]];
+   rfEl('rf-stats').innerHTML=stats.map(([t,v])=>`<div class="rf-stat"><small>${t}</small><strong>${rfMoeda(v)}</strong></div>`).join('');
+   const cor=v=>v<0?'rf-neg':v>0?'rf-pos':'';
+   rfEl('rf-tabela').innerHTML=ls.map(l=>`<tr><td>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</td><td>${l.temSalario?rfMoeda(l.salario):'—'}</td><td>${rfMoeda(l.despesa)}</td><td class="${cor(l.original)}">${rfMoeda(l.original)}</td><td>${rfMoeda(l.extra)}</td><td class="rf-pos">${rfMoeda(l.uso)}</td><td class="${cor(l.ajustado)}">${rfMoeda(l.ajustado)}</td><td>${rfMoeda(l.restante)}</td></tr>`).join('');
+   const max=Math.max(1,...ls.flatMap(l=>[Math.abs(l.original-l.extra),Math.abs(l.ajustado)]));
+   const barra=(v,color)=>`<div class="rf-chart-track" title="${rfMoeda(v)}"><span class="rf-chart-bar" style="left:${v<0?50-Math.abs(v)/max*50:50}%;width:${Math.abs(v)/max*50}%;background:${v<0?'#dc2626':color}"></span></div>`;
+   rfEl('rf-grafico').innerHTML='<h3>Comparação mensal</h3><p class="rf-muted">Cinza: sem reserva · Verde: com reserva · Vermelho: saldo negativo. Na simulação, ambas as barras incluem a prestação hipotética.</p>'+ls.map(l=>`<div class="rf-chart-row"><span>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</span><div class="rf-chart-pair">${barra(l.original-l.extra,'#64748b')}${barra(l.ajustado,'#059669')}</div></div>`).join('');
+   const lista=rfEl('rf-lista'); lista.replaceChildren();
+   if(!rfReservas.length) lista.textContent='Nenhuma reserva cadastrada.';
+   for(const r of rfReservas) {
+      const div=document.createElement('div'); div.className='rf-item';
+      const g=r.grupo?grupos.get(r.grupo):null;
+      const detalhe=r.grupo?(g?' · '+g.nome:' · Parcelamento não localizado') : '';
+      div.innerHTML=`<strong>${escapeHtml(r.nome)}</strong><p class="rf-muted">${escapeHtml(r.finalidade||'')} ${rfMoeda(r.centavos)} · ${r.meses} meses · início ${escapeHtml(r.inicio)}${escapeHtml(detalhe)}</p><div class="rf-actions"></div>`;
+      for(const [label,cls,fn] of [['Editar','',()=>rfEditar(r.id)],['Excluir','danger',()=>rfExcluir(r.id)]]) { const b=document.createElement('button'); b.type='button'; b.className='rf-btn '+cls; b.textContent=label; b.onclick=fn; div.querySelector('.rf-actions').appendChild(b); }
+      lista.appendChild(div);
+   }
+}
+async function rfAtualizar() {
+   if(!usuarioAtual||!rfPronto||rfCarregando)return;
+   const u=eu(); rfCarregando=true; rfEl('rf-status').textContent='Atualizando dados de Finanças...';
+   const anterior=cacheFinanceiroAtualizadoEm;
+   try {
+      const ok=await recarregarCacheFinanceiro(true);
+      if(!usuarioAtual||eu()!==u||rfUsuario!==u)return;
+      if(!ok) { rfEl('rf-status').textContent='Não foi possível carregar os dados financeiros. Tente atualizar.'; return; }
+      rfAtualizarGrupos(); rfRender();
+      rfEl('rf-status').textContent=cacheFinanceiroAtualizadoEm===anterior?'Dados do último cache disponível. Atualize novamente se necessário.':'Dados financeiros carregados. As despesas originais permanecem intactas.';
+   } catch(e) { rfEl('rf-status').textContent='Erro ao atualizar os dados de Finanças.'; }
+   finally { rfCarregando=false; }
+}
+async function rfAbrir() {
+   if(!usuarioAtual)return;
+   rfUsuario=eu(); rfPronto=false; rfReservas=[]; rfCenario=null; rfEdicao=null;
+   for(const id of ['rf-stats','rf-tabela','rf-grafico','rf-lista','rf-cenario'])rfEl(id).replaceChildren();
+   abrirModal('modal-reserva-financeira'); rfEl('rf-status').textContent='Carregando reservas...';
+   try { rfReservas=rfLer(); rfPronto=true; rfEl('rf-form').querySelectorAll('button,input,select').forEach(e=>e.disabled=false); rfAtualizarGrupos(); rfLimpar(); await rfAtualizar(); }
+   catch(e) { rfEl('rf-status').textContent='Não foi possível acessar as reservas locais. '+e.message; rfEl('rf-form').querySelectorAll('button,input,select').forEach(e=>e.disabled=true); }
+}
+function rfFechar() { rfEl('modal-reserva-financeira').classList.remove('open'); rfCenario=null; }
+rfEl('rf-form').addEventListener('input',()=>{rfPrevia(); if(rfCenario){rfCenario=null;rfRender();}});
+// =================== FIM RESERVA FINANCEIRA ===================
 
 // Tenta restaurar a sessão da aba (se houver) assim que a página carrega.
 restaurarSessao();
