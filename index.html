@@ -2,12 +2,12 @@
 <html lang="pt-br">
 <head>
    <meta charset="UTF-8">
-   <meta name="gemulo-build" content="2026.12.02.40">
+   <meta name="gemulo-build" content="2026.12.02.41">
    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
    <meta http-equiv="Pragma" content="no-cache">
    <meta http-equiv="Expires" content="0">
    <script>
-      window.GEMULO_BUILD = '2026.12.02.40';
+      window.GEMULO_BUILD = '2026.12.02.41';
       if ('serviceWorker' in navigator) {
          navigator.serviceWorker.getRegistrations()
             .then(registros => Promise.all(registros.map(r => r.unregister())))
@@ -916,6 +916,8 @@
       .rf-item { border-top:1px solid #e2e8f0; padding:.7rem 0; font-size:.75rem; }
       .rf-item strong { color:#0f172a; font-weight:850; overflow-wrap:anywhere; }
       .rf-item .rf-actions { margin-top:.4rem; }
+      .rf-alimentacao { margin:.8rem 0; padding:.75rem; border:1px solid #e2e8f0; border-radius:.8rem; background:#f8fafc; }
+      .rf-alimentacao .rf-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .rf-scroll { overflow-x:auto; }
       .rf-table { width:100%; border-collapse:collapse; font-size:.7rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
       .rf-table th { text-align:right; color:#64748b; background:#f8fafc; font-weight:800; padding:.65rem .45rem; }
@@ -1134,7 +1136,16 @@
             <section class="rf-panel">
                <div class="rf-head" style="margin-bottom:.45rem"><div><h3 style="margin:0">Projeção dos próximos 12 meses</h3><p class="rf-muted">Mês atual + 11 meses · despesas pessoais por competência</p></div><button type="button" class="rf-btn" onclick="rfAtualizar()" title="Atualizar dados"><i class="fas fa-rotate-right"></i></button></div>
                <div id="rf-cenario" class="rf-notice"></div>
-               <div class="rf-scroll"><table class="rf-table"><thead><tr><th>Mês</th><th>Salário</th><th>Despesas</th><th>Sobra original</th><th>Nova prestação*</th><th>Reserva usada</th><th>Sobra ajustada</th><th>Reserva restante</th></tr></thead><tbody id="rf-tabela"></tbody></table></div>
+               <div class="rf-alimentacao">
+                  <h3>Comida e lanches — ajuste mensal</h3>
+                  <div class="rf-fields">
+                     <label>Comida (R$ / mês)<input id="rf-comida" type="number" min="0" max="999999999" step="0.01" value="0" oninput="rfAtualizarAlimentacao()"></label>
+                     <label>Lanches (R$ / mês)<input id="rf-lanches" type="number" min="0" max="999999999" step="0.01" value="0" oninput="rfAtualizarAlimentacao()"></label>
+                  </div>
+                  <div class="rf-actions" style="align-items:center;justify-content:space-between"><strong id="rf-total-alimentacao" style="font-size:.8rem;color:#334155"></strong><button type="button" class="rf-btn" onclick="rfRestaurarAlimentacao()">Usar valores das configurações</button></div>
+                  <p class="rf-muted" style="margin-top:.45rem">Descontados nos 12 meses, inclusive no mês atual. Use apenas valores adicionais às despesas já cadastradas, para não contar duas vezes. As alterações valem só nesta projeção e não modificam suas configurações nem os lançamentos.</p>
+               </div>
+               <div class="rf-scroll"><table class="rf-table"><thead><tr><th>Mês</th><th>Salário</th><th>Despesas</th><th>Sobra original</th><th>Nova prestação*</th><th>Reserva usada</th><th>Comida</th><th>Lanches</th><th>Sobra ajustada</th><th>Reserva restante</th></tr></thead><tbody id="rf-tabela"></tbody></table></div>
                <p class="rf-muted" style="margin-top:.6rem">* Apenas simulação. “Reserva restante” é o saldo projetado, não um extrato bancário. Salário não cadastrado aparece como — e entra como zero no cálculo.</p>
                <div id="rf-grafico" class="rf-chart"></div>
             </section>
@@ -1210,7 +1221,7 @@ Despesa de terceiro
    <div id="modal-importar-fatura" class="modal-overlay"><div class="modal-content" style="max-width:520px;">
       <i class="fas fa-arrow-left absolute top-6 left-6 text-slate-300 cursor-pointer" onclick="fecharModais(); abrirModal('modal-menu-config')"></i>
       <h3 class="font-black text-slate-800 text-xl uppercase mb-2 text-center italic">Importar Fatura</h3>
-      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.12.02.40</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
+      <p style="font-size:0.65rem; color:#94a3b8; text-align:center; font-weight:700; margin-bottom:0.35rem;">Aceita faturas completas em PDF do Nubank e do Itaú Pão de Açúcar e faturas parciais do Nubank em CSV, com parcelas, projeções futuras, créditos, estornos, terceiros e reconciliação automática de duplicidades e conferência final pelo PDF fechado.</p><p style="font-size:0.55rem; color:#cbd5e1; text-align:center; font-weight:900; margin:0 0 0.35rem; text-transform:uppercase; letter-spacing:0.08em;">Importador v2026.12.02.41</p><p style="font-size:0.52rem;color:#94a3b8;text-align:center;font-weight:700;margin:0 0 1.5rem;">Despesas marcadas como terceiro continuam visíveis, mas ficam fora dos totais pessoais. A competência da fatura é definida automaticamente para cada cartão.</p>
       <div class="space-y-3">
          <select id="imp-cartao" class="w-full bg-slate-50 border p-3 rounded-xl font-bold text-[10px] uppercase" aria-label="Banco desta fatura"><option value="">Qual banco/cartão é essa fatura?</option></select>
          <div id="imp-aviso-manual" style="display:none; background:#fffbeb; border:1px solid #fde68a; border-radius:0.75rem; padding:0.75rem; font-size:0.65rem; font-weight:700; color:#92400e;">
@@ -3443,7 +3454,7 @@ async function processarArquivoFatura(arquivo) {
 
       if (daFatura.length === 0) {
          document.getElementById('imp-status').textContent =
-            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.12.02.40.';
+            'Não encontrei transações nesse arquivo. Confirme que está usando o importador v2026.12.02.41.';
          return;
       }
 
@@ -9056,7 +9067,8 @@ function rfCota(r, indice) {
 }
 // Cálculos exclusivamente em centavos. Vínculo limita a cobertura à despesa real
 // daquele grupo na competência, inclusive quando mais de uma reserva é vinculada.
-function rfCalcular(reservas, grupos, inicio, quantidade, hipotese=null) {
+function rfCalcular(reservas, grupos, inicio, quantidade, hipotese=null, alimentacao={comida:0,lanches:0}) {
+   const comida=alimentacao.comida||0, lanches=alimentacao.lanches||0;
    const estados=reservas.map(r=>({r,restante:r.centavos}));
    const primeiro=Math.min(inicio,...reservas.map(r=>rfMesIndice(r.inicio)));
    const total=estados.reduce((s,e)=>s+e.restante,0), linhas=[];
@@ -9076,7 +9088,7 @@ function rfCalcular(reservas, grupos, inicio, quantidade, hipotese=null) {
       const ano=Math.floor(i/12),mes=i%12;
       const salario=rfCent(obterSalarioCompetencia(ano,mes)), despesa=rfCent(obterResumoCompetencia(ano,mes).total);
       const extra=hipotese && i>=hipotese.inicio && i<hipotese.inicio+hipotese.meses ? hipotese.centavos : 0;
-      linhas.push({i,ano,mes,salario,despesa,original:salario-despesa,extra,uso,ajustado:salario-despesa-extra+uso,restante:estados.reduce((s,e)=>s+e.restante,0),temSalario:mapaSalarios.has(`${ano}-${mes}`)});
+      linhas.push({i,ano,mes,salario,despesa,original:salario-despesa,extra,uso,comida,lanches,ajustado:salario-despesa-extra+uso-comida-lanches,restante:estados.reduce((s,e)=>s+e.restante,0),temSalario:mapaSalarios.has(`${ano}-${mes}`)});
    }
    return {total,saldoAntes,linhas};
 }
@@ -9121,19 +9133,35 @@ async function rfExcluir(id) {
    if(!usuarioAtual||eu()!==usuario||usuario!==rfUsuario)return;
    if(rfPersistir(rfReservas.filter(x=>x.id!==id))) { rfLimpar(); mostrarToast('Reserva excluída.','sucesso'); }
 }
+// Ajustes locais à projeção, sem gravar despesas ou alterar reservas mensais.
+function rfAlimentacao() {
+   const ler=id=>{ const v=rfCent(rfEl(id).value); return Number.isSafeInteger(v)&&v>=0&&v<=99999999900?v:0; };
+   return {comida:ler('rf-comida'),lanches:ler('rf-lanches')};
+}
+function rfAtualizarAlimentacao() {
+   const a=rfAlimentacao();
+   rfEl('rf-total-alimentacao').textContent='Total mensal: '+rfMoeda(a.comida+a.lanches);
+   if(rfPronto) rfRender();
+}
+function rfRestaurarAlimentacao() {
+   const cfg=carregarReservasMensais();
+   rfEl('rf-comida').value=Number(cfg.comida||0).toFixed(2);
+   rfEl('rf-lanches').value=Number(cfg.lanches||0).toFixed(2);
+   rfAtualizarAlimentacao();
+}
 function rfRender() {
    if(!rfPronto||!usuarioAtual||eu()!==rfUsuario)return;
    const grupos=rfGrupos(), inicio=rfMesAtual(), c=rfCenario;
    const reservas=c?[...rfReservas.filter(r=>r.id!==c.r.id),c.r]:rfReservas;
-   const p=rfCalcular(reservas,grupos,inicio,12,c?.hipotese), ls=p.linhas;
+   const p=rfCalcular(reservas,grupos,inicio,12,c?.hipotese,rfAlimentacao()), ls=p.linhas;
    rfEl('rf-cenario').textContent=c?'SIMULAÇÃO — inclui a reserva em edição, substituindo sua versão salva quando aplicável. Nada foi gravado.':'Reservas cadastradas — projeção planejada; nenhuma transferência ou amortização real é efetuada.';
    const stats=[['Total das reservas',p.total],['Disponível antes do mês atual',p.saldoAntes],['Uso previsto neste mês',ls[0].uso],['Saldo após 12 meses',ls[11].restante]];
    rfEl('rf-stats').innerHTML=stats.map(([t,v])=>`<div class="rf-stat"><small>${t}</small><strong>${rfMoeda(v)}</strong></div>`).join('');
    const cor=v=>v<0?'rf-neg':v>0?'rf-pos':'';
-   rfEl('rf-tabela').innerHTML=ls.map(l=>`<tr><td>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</td><td>${l.temSalario?rfMoeda(l.salario):'—'}</td><td>${rfMoeda(l.despesa)}</td><td class="${cor(l.original)}">${rfMoeda(l.original)}</td><td>${rfMoeda(l.extra)}</td><td class="rf-pos">${rfMoeda(l.uso)}</td><td class="${cor(l.ajustado)}">${rfMoeda(l.ajustado)}</td><td>${rfMoeda(l.restante)}</td></tr>`).join('');
-   const max=Math.max(1,...ls.flatMap(l=>[Math.abs(l.original-l.extra),Math.abs(l.ajustado)]));
+   rfEl('rf-tabela').innerHTML=ls.map(l=>`<tr><td>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</td><td>${l.temSalario?rfMoeda(l.salario):'—'}</td><td>${rfMoeda(l.despesa)}</td><td class="${cor(l.original)}">${rfMoeda(l.original)}</td><td>${rfMoeda(l.extra)}</td><td class="rf-pos">${rfMoeda(l.uso)}</td><td>${rfMoeda(l.comida)}</td><td>${rfMoeda(l.lanches)}</td><td class="${cor(l.ajustado)}">${rfMoeda(l.ajustado)}</td><td>${rfMoeda(l.restante)}</td></tr>`).join('');
+   const max=Math.max(1,...ls.flatMap(l=>[Math.abs(l.original-l.extra-l.comida-l.lanches),Math.abs(l.ajustado)]));
    const barra=(v,color)=>`<div class="rf-chart-track" title="${rfMoeda(v)}"><span class="rf-chart-bar" style="left:${v<0?50-Math.abs(v)/max*50:50}%;width:${Math.abs(v)/max*50}%;background:${v<0?'#dc2626':color}"></span></div>`;
-   rfEl('rf-grafico').innerHTML='<h3>Comparação mensal</h3><p class="rf-muted">Cinza: sem reserva · Verde: com reserva · Vermelho: saldo negativo. Na simulação, ambas as barras incluem a prestação hipotética.</p>'+ls.map(l=>`<div class="rf-chart-row"><span>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</span><div class="rf-chart-pair">${barra(l.original-l.extra,'#64748b')}${barra(l.ajustado,'#059669')}</div></div>`).join('');
+   rfEl('rf-grafico').innerHTML='<h3>Comparação mensal</h3><p class="rf-muted">Cinza: sem reserva · Verde: com reserva · Vermelho: saldo negativo. Ambas as barras descontam comida e lanches e, na simulação, a prestação hipotética.</p>'+ls.map(l=>`<div class="rf-chart-row"><span>${mesesNomes[l.mes].slice(0,3)}/${String(l.ano).slice(-2)}</span><div class="rf-chart-pair">${barra(l.original-l.extra-l.comida-l.lanches,'#64748b')}${barra(l.ajustado,'#059669')}</div></div>`).join('');
    const lista=rfEl('rf-lista'); lista.replaceChildren();
    if(!rfReservas.length) lista.textContent='Nenhuma reserva cadastrada.';
    for(const r of rfReservas) {
@@ -9163,7 +9191,7 @@ async function rfAbrir() {
    rfUsuario=eu(); rfPronto=false; rfReservas=[]; rfCenario=null; rfEdicao=null;
    for(const id of ['rf-stats','rf-tabela','rf-grafico','rf-lista','rf-cenario'])rfEl(id).replaceChildren();
    abrirModal('modal-reserva-financeira'); rfEl('rf-status').textContent='Carregando reservas...';
-   try { rfReservas=rfLer(); rfPronto=true; rfEl('rf-form').querySelectorAll('button,input,select').forEach(e=>e.disabled=false); rfAtualizarGrupos(); rfLimpar(); await rfAtualizar(); }
+   try { rfReservas=rfLer(); rfRestaurarAlimentacao(); rfPronto=true; rfEl('rf-form').querySelectorAll('button,input,select').forEach(e=>e.disabled=false); rfAtualizarGrupos(); rfLimpar(); await rfAtualizar(); }
    catch(e) { rfEl('rf-status').textContent='Não foi possível acessar as reservas locais. '+e.message; rfEl('rf-form').querySelectorAll('button,input,select').forEach(e=>e.disabled=true); }
 }
 function rfFechar() { rfEl('modal-reserva-financeira').classList.remove('open'); rfCenario=null; }
